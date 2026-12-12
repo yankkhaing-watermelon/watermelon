@@ -1,0 +1,104 @@
+WATERMELON REPOSITORY — DEPENDENCY FIX FILE PACK Repository:
+yankkhaing-watermelon/watermelon
+
+IMPORTANT This pack is a preparation pack, not yet a ready-to-run fix.
+The tvdatafeed mirror has not yet been created or verified, so the exact
+commit SHA is not available. Do NOT paste the placeholder below into
+GitHub and expect the workflow to work.
+
+FILES THAT NEED ATTENTION 1. requirements.txt — replace the tvdatafeed
+dependency line only after a public mirror has been created and its
+commit SHA verified. 2. APP-SCAN-WORKFLOW.yml — replace with the
+corrected template below. 3. APP-REVIEW-WORKFLOW.yml — replace with the
+corrected template below.
+
+The active workflow files under .github/workflows/ do not need
+replacement for this particular issue: -
+.github/workflows/app-scan.yml - .github/workflows/app-review.yml
+
+They already install dependencies only through: pip install -r
+requirements.txt
+
+============================================================ FILE 1:
+requirements.txt
+============================================================
+
+Keep these existing lines: pandas>=2.2,<3 numpy>=2.0,<3
+requests>=2.32,<3 yfinance>=0.2.65,<2
+
+Replace the existing tvdatafeed line: tvdatafeed @
+git+https://github.com/rongardF/tvdatafeed.git@main
+
+WITH this format only after a public mirror is verified: tvdatafeed @
+git+https://github.com/yankkhaing-watermelon/tvdatafeed.git@VERIFIED_COMMIT_SHA
+
+Keep: pytest>=8,<9
+
+Replace VERIFIED_COMMIT_SHA with the real immutable commit SHA from the
+mirror. Do not use the literal placeholder.
+
+============================================================ FILE 2:
+APP-SCAN-WORKFLOW.yml
+============================================================
+
+name: App Scan
+
+on: schedule: - cron: “20 9 * * 1-5” workflow_dispatch:
+
+permissions: contents: write
+
+concurrency: group: app-scan cancel-in-progress: false
+
+jobs: scan: runs-on: ubuntu-latest timeout-minutes: 90 steps: - uses:
+actions/checkout@v4 - uses: actions/setup-python@v5 with:
+python-version: “3.11” cache: pip - name: Install dependencies run: pip
+install -r requirements.txt - name: Run scan and publish env: MARKET:
+${{ vars.MARKET || ‘MYX’ }} WORKER_URL: ${{ secrets.WORKER_URL }}
+PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }} MIN_UNIVERSE: ${{
+vars.MIN_UNIVERSE || ‘800’ }} TV_MAX_WORKERS: ${{ vars.TV_MAX_WORKERS ||
+‘3’ }} TV_BARS: ${{ vars.TV_BARS || ‘500’ }} run: python export_scan.py
+–publish - name: Commit signal log run: | git config user.name
+“github-actions[bot]” git config user.email
+“github-actions[bot]@users.noreply.github.com” git add app_signals_*.csv
+.cache/bursa_universe.csv git diff –staged –quiet || git commit -m
+“signals: $(date -u +%Y-%m-%d)” git push
+
+============================================================ FILE 3:
+APP-REVIEW-WORKFLOW.yml
+============================================================
+
+name: App Weekly Review
+
+on: schedule: - cron: “30 10 * * 6” workflow_dispatch:
+
+permissions: contents: read
+
+jobs: review: runs-on: ubuntu-latest timeout-minutes: 45 steps: - uses:
+actions/checkout@v4 - uses: actions/setup-python@v5 with:
+python-version: “3.11” cache: pip - name: Install dependencies run: pip
+install -r requirements.txt - name: Build and publish review env:
+MARKET: ${{ vars.MARKET || ‘MYX’ }} WORKER_URL: ${{ secrets.WORKER_URL
+}} PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }} TV_MAX_WORKERS: ${{
+vars.TV_MAX_WORKERS || ‘3’ }} TV_BARS: ${{ vars.TV_BARS || ‘500’ }} run:
+python export_review.py –publish
+
+============================================================
+IMPLEMENTATION ORDER
+============================================================
+
+1.  Create and verify a PUBLIC mirror of the compatible tvdatafeed
+    source under: https://github.com/yankkhaing-watermelon/tvdatafeed
+2.  Record the mirror’s actual commit SHA.
+3.  Update only the tvdatafeed line in requirements.txt using that SHA.
+4.  Replace the two template files above.
+5.  Run Actions > App Scan > Run workflow manually.
+6.  Confirm dependency installation, TradingView retrieval, Yahoo
+    fallback, at least 800 usable Bursa symbols, and successful
+    Cloudflare publishing.
+
+Do not remove tvdatafeed from requirements.txt: the existing
+data_fetcher.py uses it for the TradingView-primary data path. Removing
+it may cause the scan to fall back broadly to Yahoo and fail the
+minimum-universe check.
+
+No repository files have been changed by preparing this pack.
