@@ -1,0 +1,21 @@
+# requirements-yfinance.txt  (Option B: stop scraping TradingView in GitHub Actions)
+#
+# Removes tvdatafeed completely and uses yfinance instead.
+# This needs a small code change in the function that downloads prices.
+#
+# Yahoo ticker formats:
+#   Bursa Malaysia : stock code + ".KL"   e.g. 1155.KL
+#   HKEX           : 4-digit code + ".HK" e.g. 0700.HK
+#
+# Example replacement for tv.get_hist(...):
+#   import yfinance as yf
+#   df = yf.download("1155.KL", period="1y", interval="1d",
+#                    auto_adjust=False, progress=False)
+#
+# Keep your other dependencies (pandas, numpy, etc.) exactly as they were.
+
+# --- your existing lines 1-4 go here, unchanged ---
+
+yfinance
+
+# --- your existing lines 6+ go here, unchanged (delete the old tvdatafeed line) ---
