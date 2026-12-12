@@ -1,6 +1,16 @@
-pandas>=2.2,<3
-numpy>=2.0,<3
-requests>=2.32,<3
-yfinance>=0.2.65,<2
-tvdatafeed @ git+https://github.com/rongardF/tvdatafeed.git@main
-pytest>=8,<9
+# requirements.txt  (Option A: minimal fix, keeps TradingView as the data source)
+#
+# Only ONE line changes versus your old file: line 5.
+#   OLD: tvdatafeed @ git+https://github.com/rongardF/tvdatafeed.git@main
+#   NEW: tvdatafeed-enhanced   (installs from PyPI, no git clone needed)
+#
+# Keep your other dependencies (lines 1-4 and 6 onward) exactly as they were.
+# The import in your code stays the same:
+#   from tvDatafeed import TvDatafeed, Interval
+# Requires Python 3.10+ (your runner uses 3.11, so this is fine).
+
+# --- your existing lines 1-4 go here, unchanged ---
+
+tvdatafeed-enhanced
+
+# --- your existing lines 6+ go here, unchanged ---
